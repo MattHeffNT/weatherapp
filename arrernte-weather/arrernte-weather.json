@@ -1,0 +1,1395 @@
+{
+  "meta": {
+    "name": "Arrernte weather translation layer",
+    "source": "Weather Extension Translation Terms (Google Sheet). Translations tab plus general terms from the second tab.",
+    "languages": [
+      "english",
+      "arrernte"
+    ],
+    "how_it_works": [
+      "translate.js takes an OpenWeather current-weather response and returns the matching Arrernte terms.",
+      "Each item has a match block. A match of null means no automatic trigger yet, so the item is kept as vocabulary only.",
+      "Nothing is written in code. Edit a match block here and the layer changes."
+    ],
+    "expects": {
+      "endpoint": "OpenWeather current weather, units=metric",
+      "fields_used": [
+        "main.temp (C)",
+        "wind.speed (m/s)",
+        "wind.deg",
+        "wind.gust (m/s)",
+        "weather[0].id",
+        "dt",
+        "timezone",
+        "sys.sunrise",
+        "sys.sunset"
+      ],
+      "moon_phase": "Not in the free current-weather response. translate.js calculates it from the date, or accepts a moon_phase (0 to 1) from One Call 3.0."
+    },
+    "match_rules": {
+      "seasons": "from and to are MM-DD in the location's local date. Ranges can wrap the new year.",
+      "temperature": "above_c is exclusive and up_to_c is inclusive. If several bands match, the one with the highest above_c wins.",
+      "winds": "deg_from is inclusive and deg_to is exclusive, wrapping past 360. Direction is where the wind comes from. Speed bands are min inclusive and max exclusive in km/h. Direction is skipped when the wind is calm.",
+      "moon": "illumination runs 0 (no moon) to 1 (full). min is inclusive, max is exclusive.",
+      "conditions": "owm_ids are OpenWeather condition codes. Items are checked in file order. The first hit is the main condition and any others come back as also_conditions. temp_up_to_c triggers on temperature alone. daytime limits a rule to day or night. fallback_id is used when an item has no Arrernte term yet.",
+      "seasonal_indicators": "months are 1 to 12. All items whose months include the local month come back."
+    },
+    "thresholds_to_confirm": [
+      "Mid-March is treated as 15 March, so early winter starts then and the gradual ending of the hot ends on 14 March.",
+      "Wind speed bands (calm under 6 km/h, breeze 6 to 30, very windy 30 and over, gusty from 40) are placeholders. The sheet gives no numbers.",
+      "Wind direction bands are quarters of the compass (north is 315 to 45 and so on).",
+      "Moon bands are worked out from illumination because the sheet only names the phases.",
+      "Frost triggers at 2 C or under.",
+      "Which OpenWeather codes map to which rain and cloud terms (for example 803 as slightly overcast and 804 as cloudy) is a first guess.",
+      "Mostly sunny has no Arrernte term yet, so it falls back to clear sky."
+    ]
+  },
+  "seasons": {
+    "items": [
+      {
+        "id": "early-winter",
+        "english": "early winter",
+        "arrernte": "alhwerrpe urle",
+        "match": {
+          "from": "03-15",
+          "to": "04-30"
+        },
+        "alt_english": [
+          "autumn"
+        ],
+        "when": "Mid-March, April",
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "middle-of-winter",
+        "english": "middle of winter",
+        "arrernte": "alhwerrpe mpepe",
+        "match": {
+          "from": "05-01",
+          "to": "07-31"
+        },
+        "when": "May, June, July",
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "end-of-winter",
+        "english": "end of winter",
+        "arrernte": "alhwerrpe uyelpuyerreme",
+        "match": {
+          "from": "08-01",
+          "to": "09-30"
+        },
+        "when": "August, September",
+        "artwork_note": "Bright orange ground",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "forehead-of-summer",
+        "english": "forehead of summer",
+        "arrernte": "uterne urle",
+        "match": {
+          "from": "10-01",
+          "to": "10-31"
+        },
+        "when": "October",
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "fire-time",
+        "english": "fire time",
+        "arrernte": "ure",
+        "match": {
+          "from": "11-01",
+          "to": "11-30"
+        },
+        "when": "November",
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "middle-of-hot-times",
+        "english": "middle of hot times",
+        "arrernte": "uterne mpepe",
+        "match": {
+          "from": "12-01",
+          "to": "01-31"
+        },
+        "when": "December, January",
+        "artwork_note": "Bright orange ground, baked earth",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "gradual-ending-of-the-hot",
+        "english": "gradual ending of the hot",
+        "arrernte": "uterne uyelpuyerreme",
+        "match": {
+          "from": "02-01",
+          "to": "03-14"
+        },
+        "when": "February, mid-March",
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "green-time",
+        "english": "Green time after big rain",
+        "arrernte": "atherrkenye",
+        "match": null,
+        "when": "February",
+        "artwork_note": "Lots of the plants are very greeb, tree leaves are green",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "westerly-wind-season",
+        "english": "westerly wind season",
+        "arrernte": "aretharre",
+        "match": null,
+        "when": null,
+        "artwork_note": "Tree with leaves moving the one drection (left maybe)",
+        "image": null,
+        "audio": null
+      }
+    ]
+  },
+  "moon_phases": {
+    "items": [
+      {
+        "id": "half-moon",
+        "english": "half moon",
+        "arrernte": "atnyentye akweke ingwemerte",
+        "match": {
+          "illumination_min": 0.4,
+          "illumination_max": 0.6
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "three-quarter-moon",
+        "english": "three quarter moon",
+        "arrernte": "atnyetye apurrke irreme",
+        "match": {
+          "illumination_min": 0.6,
+          "illumination_max": 0.95
+        },
+        "artwork_note": "disseminating moon, becoming tired",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "crescent-moon",
+        "english": "crescent moon",
+        "arrernte": "atnyentye akwerrke uthneme",
+        "match": {
+          "illumination_min": 0.03,
+          "illumination_max": 0.4
+        },
+        "artwork_note": "finger nail moon",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "full-moon",
+        "english": "full moon",
+        "arrernte": "atnyentye atnerte akngerre",
+        "match": {
+          "illumination_min": 0.95,
+          "illumination_max": null
+        },
+        "artwork_note": "moon with a big stomach",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "full-moon-shiney",
+        "english": "Full moon shiney",
+        "arrernte": "atnyentye mpwanke pwarretyeme",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "no-moon",
+        "english": "no moon",
+        "arrernte": "atnyentye kwenye",
+        "match": {
+          "illumination_min": 0,
+          "illumination_max": 0.03
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      }
+    ]
+  },
+  "temperature": {
+    "items": [
+      {
+        "id": "very-cold",
+        "english": "very cold (5 and below)",
+        "arrernte": "ilweltye anthurre",
+        "match": {
+          "up_to_c": 5
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "quite-cold",
+        "english": "quite cold (5-10)",
+        "arrernte": "irrernte anthurre",
+        "match": {
+          "above_c": 5,
+          "up_to_c": 10
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "cold",
+        "english": "cold (10-20)",
+        "arrernte": "irrernte",
+        "match": {
+          "above_c": 10,
+          "up_to_c": 20
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "warm",
+        "english": "warm / nice / good (20-30)",
+        "arrernte": "mwerre ware",
+        "match": {
+          "above_c": 20,
+          "up_to_c": 30
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "hot",
+        "english": "hot (30-40)",
+        "arrernte": "urinpe",
+        "match": {
+          "above_c": 30,
+          "up_to_c": 40
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "very-hot",
+        "english": "very hot (40+)",
+        "arrernte": "urinpe anthurre",
+        "match": {
+          "above_c": 40
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "burns-underfoot",
+        "english": "so hot burns underfoot (45+)",
+        "arrernte": "ingke ampeme",
+        "match": {
+          "above_c": 45
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      }
+    ]
+  },
+  "winds": {
+    "items": [
+      {
+        "id": "north-wind",
+        "english": "wind from the north (very hot)",
+        "arrernte": "aretharre",
+        "match": {
+          "deg_from": 315,
+          "deg_to": 45
+        },
+        "artwork_note": "Maybe there is the sound of someone crackily sighing with this one?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "east-wind",
+        "english": "East wind",
+        "arrernte": "ankwirrentye",
+        "match": {
+          "deg_from": 45,
+          "deg_to": 135
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "west-wind",
+        "english": "West wind",
+        "arrernte": "rlke alturle iperre",
+        "match": {
+          "deg_from": 225,
+          "deg_to": 315
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "south-wind",
+        "english": "south wind",
+        "arrernte": "antekerrenye / rlke antekerre iperre",
+        "match": {
+          "deg_from": 135,
+          "deg_to": 225
+        },
+        "artwork_note": "Tree with leaves moving the other direction?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "calm",
+        "english": "calm/still",
+        "arrernte": "rlke atnengke",
+        "match": {
+          "speed_kph_min": 0,
+          "speed_kph_max": 6
+        },
+        "artwork_note": "Tree leaves not moving",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "breeze",
+        "english": "breeze",
+        "arrernte": "rlke akweke",
+        "match": {
+          "speed_kph_min": 6,
+          "speed_kph_max": 30
+        },
+        "artwork_note": "Tree with leaves moving",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "very-windy",
+        "english": "very windy",
+        "arrernte": "rlke akngerre anthurre werneme",
+        "match": {
+          "speed_kph_min": 30,
+          "speed_kph_max": null
+        },
+        "artwork_note": "Tree with leaves moving a lot",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "gusty",
+        "english": "gusty",
+        "arrernte": "rlke akngerre",
+        "match": {
+          "gust_kph_min": 40
+        },
+        "artwork_note": "Tree with leaves moving a lot",
+        "image": null,
+        "audio": null
+      }
+    ]
+  },
+  "conditions": {
+    "items": [
+      {
+        "id": "sunny",
+        "english": "sunny",
+        "arrernte": "uterne",
+        "match": {
+          "owm_ids": [
+            800
+          ],
+          "daytime": true
+        },
+        "artwork_note": "I don't think we need a sun, just a big blue sky",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "mostly-sunny",
+        "english": "mostly sunny",
+        "arrernte": null,
+        "match": {
+          "owm_ids": [
+            801
+          ]
+        },
+        "fallback_id": "clear-sky",
+        "artwork_note": "A few clouds?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "clear-sky",
+        "english": "clear sky / no clouds (open sky)",
+        "arrernte": "alkere akethe",
+        "match": {
+          "owm_ids": [
+            800
+          ]
+        },
+        "artwork_note": "Big blue sky",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "dry",
+        "english": "dry",
+        "arrernte": "ahurratye",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "misty-rain",
+        "english": "misty rain / smokey rain",
+        "arrernte": "kwatye kwerte-kwerte",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "whirly-wind",
+        "english": "whirly wind",
+        "arrernte": "apwape",
+        "match": {
+          "owm_ids": [
+            731,
+            781
+          ]
+        },
+        "arrernte_alt": [
+          "arlewarrere",
+          "urrepurrepe"
+        ],
+        "artwork_note": "Whirly wind move through or is hovering?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "dusty",
+        "english": "dusty",
+        "arrernte": "ulpmenthe",
+        "match": {
+          "owm_ids": [
+            731,
+            751,
+            761
+          ]
+        },
+        "artwork_note": "Orange haze over the top of the image?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "cloudy",
+        "english": "cloudy",
+        "arrernte": "ankulye",
+        "match": {
+          "owm_ids": [
+            804
+          ]
+        },
+        "artwork_note": "Overcast sky, grey version of sky",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "slightly-overcast",
+        "english": "slightly overcast",
+        "arrernte": "irratye",
+        "match": {
+          "owm_ids": [
+            803
+          ]
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "partly-cloudy",
+        "english": "partly cloudy / clouds forming",
+        "arrernte": "angkulye arrernelheme",
+        "match": {
+          "owm_ids": [
+            802
+          ]
+        },
+        "artwork_note": "A few clouds?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "sky-clearing",
+        "english": "sky clearing",
+        "arrernte": "alkerelheme",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "clearing",
+        "english": "clearing",
+        "arrernte": "alkere-irreme",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "sunlight-through-dark-clouds",
+        "english": "sunlight shining through a gap in dark clouds",
+        "arrernte": "alyelenge",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "light-rain",
+        "english": "light rain / drizzle",
+        "arrernte": "thewe thewe",
+        "match": {
+          "owm_ids": [
+            500,
+            300,
+            301,
+            302,
+            310,
+            311,
+            312,
+            313,
+            314,
+            321
+          ]
+        },
+        "artwork_note": "Overcast sky, grey version of sky",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "spitting",
+        "english": "spitting",
+        "arrernte": "kwatye pelhe-pelhe",
+        "match": {
+          "owm_ids": [
+            520
+          ]
+        },
+        "artwork_note": "Overcast sky, grey version of sky",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "slight-chance-of-shower",
+        "english": "slight chance of a shower",
+        "arrernte": "kwatye apeke anhetyenhe",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "rain",
+        "english": "rain / raining",
+        "arrernte": "kwatyele anheme",
+        "match": {
+          "owm_ids": [
+            501,
+            511,
+            521
+          ]
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "raining-heavily",
+        "english": "raining heavily",
+        "arrernte": "kwatye akngerre unterne?",
+        "match": {
+          "owm_ids": [
+            502,
+            503,
+            504,
+            522,
+            531
+          ]
+        },
+        "artwork_note": "Soggy landscape scene (colours) And maybe we do a layer where it actually rains?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "possible-storm",
+        "english": "possible storm",
+        "arrernte": "kwatyele atweme",
+        "match": {
+          "owm_ids": [
+            200,
+            201,
+            202,
+            210,
+            211,
+            212,
+            221,
+            230,
+            231,
+            232
+          ]
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "hail",
+        "english": "hail",
+        "arrernte": "apwerteke",
+        "match": {
+          "owm_ids": [
+            906
+          ]
+        },
+        "artwork_note": "Deep grey skies, with these colours",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "fire",
+        "english": "fire",
+        "arrernte": "ure",
+        "match": null,
+        "artwork_note": "Firey landscape",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "river-flow-flood",
+        "english": "river flow / flood",
+        "arrernte": "kwatye urewe",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "thunder",
+        "english": "thunder",
+        "arrernte": "unernenge",
+        "match": {
+          "owm_ids": [
+            200,
+            201,
+            202,
+            210,
+            211,
+            212,
+            221,
+            230,
+            231,
+            232
+          ]
+        },
+        "artwork_note": "Lightning",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "lightning",
+        "english": "lightning",
+        "arrernte": "alharrkentye",
+        "match": {
+          "owm_ids": [
+            210,
+            211,
+            212,
+            221
+          ]
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "frost",
+        "english": "frost",
+        "arrernte": "ilweltye",
+        "match": {
+          "temp_up_to_c": 2
+        },
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "mirage-heat-haze",
+        "english": "mirages / heat haze",
+        "arrernte": "angente",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "petrichor",
+        "english": "smell of rain / petrichor",
+        "arrernte": "nyimpe",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "rainbow",
+        "english": "rainbow",
+        "arrernte": "mpwelarre",
+        "match": null,
+        "artwork_note": "We need a rainbow to put in the scene. Cute",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "dew",
+        "english": "dewy / dew drops",
+        "arrernte": "ilpmerre",
+        "match": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "rain-clouds",
+        "english": "rain clouds",
+        "arrernte": "urlampe",
+        "match": {
+          "owm_ids": [
+            500,
+            501,
+            511,
+            520,
+            521
+          ]
+        },
+        "artwork_note": "Rain clouds, could be on their own and they just sit over the blue sky",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "dark-rain-clouds",
+        "english": "dark rain clouds",
+        "arrernte": "angkulye urrperle akngerre",
+        "match": {
+          "owm_ids": [
+            502,
+            503,
+            504,
+            522,
+            531,
+            200,
+            201,
+            202,
+            210,
+            211,
+            212,
+            221,
+            230,
+            231,
+            232
+          ]
+        },
+        "artwork_note": "Dark rain clouds sit over the blue sky",
+        "image": null,
+        "audio": null
+      }
+    ]
+  },
+  "seasonal_indicators": {
+    "items": [
+      {
+        "id": "baby-dingoes",
+        "english": "baby dingoes",
+        "arrernte": "akngwelye artnwere?",
+        "match": {
+          "months": [
+            8,
+            9
+          ]
+        },
+        "when": "August, September",
+        "note": null,
+        "artwork_note": "Mum and baby dingoes (on own canvas)",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "cicadas",
+        "english": "cicadas",
+        "arrernte": "anteltye",
+        "match": {
+          "months": [
+            9,
+            10,
+            11,
+            12,
+            1,
+            2
+          ]
+        },
+        "when": "September - February",
+        "note": "after rains, maybe after a couple of days of rain",
+        "artwork_note": "No image just sound",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "chewing-tobacco",
+        "english": "chewing tobacco",
+        "arrernte": "ingkwelpe",
+        "match": {
+          "months": [
+            8,
+            9,
+            10
+          ]
+        },
+        "when": "August, September, October",
+        "note": "after rain, and it drys out a bit",
+        "artwork_note": "A few tobacco plants - does it flower when they tobacco's ready? So may a version flowering or one not?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "corkwood",
+        "english": "corkwood",
+        "arrernte": "untyeye",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": "I think the tree needs to be in the corner? Is there a version of the leaves or trunk when it flowers and the cordial comes?",
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "witchetty-bush",
+        "english": "witchetty bush",
+        "arrernte": "atnyeme",
+        "match": null,
+        "when": "all year",
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "tea-tree",
+        "english": "tea tree",
+        "arrernte": "irlperle",
+        "match": null,
+        "when": "all year",
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "pencil-yam",
+        "english": "pencil yam",
+        "arrernte": "alatyeye",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "passionfruit",
+        "english": "passionfruit",
+        "arrernte": "arrurtnenge",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "orange",
+        "english": "orange",
+        "arrernte": "atwakeye / mpweltyarte",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "bush-onion",
+        "english": "bush onion",
+        "arrernte": "yalke / irreyakwerre",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "bush-banana",
+        "english": "bush banana",
+        "arrernte": "alangke",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "bean-tree",
+        "english": "bean tree, crythrina vesoertilio",
+        "arrernte": "inernte",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "woollybutt",
+        "english": "woollybutt",
+        "arrernte": null,
+        "match": null,
+        "when": "A month or two after summer rains",
+        "note": "makes bread",
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "spinifex",
+        "english": "spinifex",
+        "arrernte": "aywerte",
+        "match": null,
+        "when": null,
+        "note": "makes resin, glue",
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "conkerberry",
+        "english": "conkerberry",
+        "arrernte": "aperlape",
+        "match": null,
+        "when": null,
+        "note": "flowering occurs after rain, soaked in water",
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "mulga-apples",
+        "english": "mulga apples",
+        "arrernte": null,
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "desert-oak",
+        "english": "desert oak",
+        "arrernte": "irrkepe",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "bush-tomato",
+        "english": "bush tomato",
+        "arrernte": "awele awele",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "bush-raisin",
+        "english": "bush rasin",
+        "arrernte": "akatyerre",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "emu",
+        "english": "emu",
+        "arrernte": "ankerre",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "emu-eggs",
+        "english": "emu eggs",
+        "arrernte": "ankerre kwarte?",
+        "match": {
+          "months": [
+            5
+          ]
+        },
+        "when": "May",
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "emu-chicks",
+        "english": "emu chicks",
+        "arrernte": "alyure",
+        "match": {
+          "months": [
+            8,
+            9
+          ]
+        },
+        "when": "August - September",
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "frogs",
+        "english": "Frogs eaten/squeezed for water",
+        "arrernte": null,
+        "match": {
+          "months": [
+            1,
+            2,
+            3
+          ]
+        },
+        "when": "January - March",
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      },
+      {
+        "id": "kangaroo",
+        "english": "kangaroo",
+        "arrernte": "aherre",
+        "match": null,
+        "when": null,
+        "note": null,
+        "artwork_note": null,
+        "image": null,
+        "audio": null
+      }
+    ]
+  },
+  "vocabulary": {
+    "note": "Terms with no weather trigger. Kept so other parts of the app can use them.",
+    "sky": {
+      "items": [
+        {
+          "id": "southern-cross",
+          "english": "Southern Cross",
+          "arrernte": "irretye ingke",
+          "match": null,
+          "artwork_note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "shooting-star",
+          "english": "shooting star",
+          "arrernte": null,
+          "match": null,
+          "artwork_note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "morning-star",
+          "english": "morning star",
+          "arrernte": "kwerralye-pule",
+          "match": null,
+          "artwork_note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "stars",
+          "english": "stars",
+          "arrernte": "kwerralye",
+          "match": null,
+          "artwork_note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "milky-way",
+          "english": "milky way",
+          "arrernte": "amiwarre",
+          "match": null,
+          "artwork_note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "pleiades",
+          "english": "Pleiades / seven sisters",
+          "arrernte": "arrarlkwe",
+          "match": null,
+          "artwork_note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "castor-and-pollux",
+          "english": "Castor and Pollux",
+          "arrernte": "atneperre",
+          "match": null,
+          "artwork_note": null,
+          "image": null,
+          "audio": null
+        }
+      ]
+    },
+    "time_of_day": {
+      "items": [
+        {
+          "id": "sunrise",
+          "english": "sunrise",
+          "arrernte": "arlte aherlkentye kethe-kethe",
+          "match": null,
+          "note": "sunrise or earliest part of the morning is just 'aherlkentye'",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "red-morning-sky",
+          "english": "red morning sky",
+          "arrernte": "akethe-akethe",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "day",
+          "english": "day",
+          "arrernte": "arlte",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "morning",
+          "english": "morning",
+          "arrernte": "ingweleme",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "midday",
+          "english": "midday",
+          "arrernte": "arlte mpepe",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "afternoon",
+          "english": "afternoon",
+          "arrernte": "angwerre-irreme",
+          "match": null,
+          "note": "becoming 'angwerre' i.e. becoming afternoon/evening",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "afternoon-evening",
+          "english": "afternoon/evening",
+          "arrernte": "angwerre-angwerre",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "night",
+          "english": "night",
+          "arrernte": "ingwe",
+          "match": null,
+          "note": "ingwe is night.",
+          "image": null,
+          "audio": null
+        }
+      ]
+    },
+    "general_terms": {
+      "items": [
+        {
+          "id": "todays-weather",
+          "english": "today's weather",
+          "arrernte": "lyete kenhe",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "tomorrow-weather",
+          "english": "tomorrow / future / later weather",
+          "arrernte": "urreke",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "warning",
+          "english": "warning",
+          "arrernte": "alkngarrlere",
+          "match": null,
+          "note": null,
+          "artwork_note": "Is there a hand sign or something for 'watch out' or 'stop' or 'warning'?",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "possible",
+          "english": "possible",
+          "arrernte": "apeke",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "reported",
+          "english": "reported",
+          "arrernte": "akwele",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "certain",
+          "english": "certain",
+          "arrernte": "apele",
+          "match": null,
+          "note": "apele = generally",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "definitely",
+          "english": "definately",
+          "arrernte": "kwenhe",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "maximum",
+          "english": "maximum",
+          "arrernte": "akertne",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "minimum",
+          "english": "minimum",
+          "arrernte": "akwene",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "knot",
+          "english": "knot (like wind speed)",
+          "arrernte": "ankerte",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "cycle",
+          "english": "cycle",
+          "arrernte": "urtepe-akelheme",
+          "match": null,
+          "note": null,
+          "image": null,
+          "audio": null
+        }
+      ]
+    }
+  }
+}
